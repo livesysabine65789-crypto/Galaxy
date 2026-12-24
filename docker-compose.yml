@@ -1,0 +1,19 @@
+# Single host only: both containers share one SQLite volume. Put a TLS reverse proxy in front of :8080.
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+  worker:
+    build: ./backend
+    command: ["python", "-m", "autopilot", "worker"]
+    env_file: .env
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    stop_grace_period: 70s
+volumes:
+  data:
